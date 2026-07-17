@@ -84,7 +84,7 @@ function TeacherDialog({ onClose }: { onClose: () => void }) {
 }
 
 function UpdateDialog({ onClose }: { onClose: () => void }) {
-  return <AppDialog title="업데이트 내역" onClose={onClose}><ul className="update-list"><li><b>v0.3.2 · 2026-07-18</b><span>태블릿에서도 두 비커를 세로로 비교해 화면을 옆으로 밀지 않고 탐사할 수 있게 했어요.</span></li><li><b>v0.3.1 · 2026-07-18</b><span>키보드로 다음 단계와 임무로 자연스럽게 이동하고, 저장한 선택과 결과를 다시 열어도 그대로 볼 수 있게 고쳤어요.</span></li><li><b>v0.3.0 · 2026-07-18</b><span>학생이 한 단계씩 집중할 수 있도록 비교·예상·결과·근거·규칙의 5단계 흐름과 쉬운 표현을 더했어요.</span></li><li><b>v0.2.0 · 2026-07-17</b><span>근거와 맞는 규칙만 새 조건에 적용하고 저장하도록 고쳤어요. 모바일 단계 안내와 키보드 대화상자도 다듬었어요.</span></li><li><b>v0.1.0 · 2026-07-17</b><span>소금·설탕, 20·40·60°C 조건으로 예측·관찰·근거·규칙 적용을 하는 첫 탐사판을 만들었어요.</span></li></ul></AppDialog>;
+  return <AppDialog title="업데이트 내역" onClose={onClose}><ul className="update-list"><li><b>v0.3.3 · 2026-07-18</b><span>태블릿 경계 폭에서도 비커 비교가 화면 밖으로 밀리지 않도록 세로 비교 범위를 넓혔어요.</span></li><li><b>v0.3.2 · 2026-07-18</b><span>태블릿에서도 두 비커를 세로로 비교해 화면을 옆으로 밀지 않고 탐사할 수 있게 했어요.</span></li><li><b>v0.3.1 · 2026-07-18</b><span>키보드로 다음 단계와 임무로 자연스럽게 이동하고, 저장한 선택과 결과를 다시 열어도 그대로 볼 수 있게 고쳤어요.</span></li><li><b>v0.3.0 · 2026-07-18</b><span>학생이 한 단계씩 집중할 수 있도록 비교·예상·결과·근거·규칙의 5단계 흐름과 쉬운 표현을 더했어요.</span></li><li><b>v0.2.0 · 2026-07-17</b><span>근거와 맞는 규칙만 새 조건에 적용하고 저장하도록 고쳤어요. 모바일 단계 안내와 키보드 대화상자도 다듬었어요.</span></li><li><b>v0.1.0 · 2026-07-17</b><span>소금·설탕, 20·40·60°C 조건으로 예측·관찰·근거·규칙 적용을 하는 첫 탐사판을 만들었어요.</span></li></ul></AppDialog>;
 }
 
 function Journal({ records, onReturn, onGoTo }: { records: LearningRecord[]; onReturn: () => void; onGoTo: (id: MissionId) => void }) {

@@ -195,3 +195,43 @@ npm run build
 ```
 
 도메인 14개와 UI 16개 테스트, TypeScript 검사, ESLint, vinext 빌드가 모두 통과했습니다. 빌드의 `punycode` 사용 중단 예정 경고는 의존 도구가 출력한 경고이며 빌드는 정상 완료되었습니다.
+
+## v0.3.3 태블릿 경계 오버플로 TDD 기록 · 2026-07-18
+
+### RED — 901×900 경계 실제 측정
+
+로컬 서버에서 gstack browse로 시작한 임무 화면을 다시 측정했습니다.
+
+```text
+scrollWidth = 914
+innerWidth = 901
+overflow = true
+.beaker-pair = 216.016px 30px 216.016px
+```
+
+`max-width: 900px` 규칙이 해제된 직후 두 비커 카드가 다시 한 줄에 배치되며 가로 오버플로가 재현되었습니다. 증거 스크린샷은 `.gstack/design-reports/screenshots/901x900-boundary.png`입니다.
+
+### GREEN — 1023px까지 세로 비교, 1024px부터 두 열
+
+`max-width: 1023px`로 경계를 확장한 뒤 gstack browse로 실측했습니다.
+
+```text
+901×900   scrollWidth = 901,  innerWidth = 901,  overflow = false, 한 열
+1023×900  scrollWidth = 1023, innerWidth = 1023, overflow = false, 한 열
+1024×900  scrollWidth = 1024, innerWidth = 1024, overflow = false, 두 열
+1440×900  scrollWidth = 1440, innerWidth = 1440, overflow = false, 두 열
+390×844   scrollWidth = 390,  innerWidth = 390,  overflow = false, 한 열
+```
+
+901px의 `.beaker-pair`는 `490.031px`, 1023px는 `566.562px`의 한 열입니다. 1024px는 `254.594px 30px 254.594px`, 1440px는 `386.312px 30px 386.312px`의 두 열로 유지됩니다. 콘솔 오류는 없었고 수정 스크린샷은 `.gstack/design-reports/screenshots/901x900-fixed.png`에 저장했습니다.
+
+### v0.3.3 코드 회귀 GREEN
+
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
+
+도메인 14개와 UI 16개 테스트, TypeScript 검사, ESLint, vinext 빌드가 모두 통과했습니다. 빌드의 `punycode` 사용 중단 예정 경고는 의존 도구가 출력한 경고이며 빌드는 정상 완료되었습니다.

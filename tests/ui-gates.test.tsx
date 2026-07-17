@@ -109,7 +109,7 @@ describe("student-facing learning gates", () => {
 
     expect(screen.getByText(/용질\(물에 넣어 녹이는 물질\)/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "업데이트 내역" }));
-    expect(screen.getByRole("dialog", { name: "업데이트 내역" })).toHaveTextContent("v0.3.2 · 2026-07-18");
+    expect(screen.getByRole("dialog", { name: "업데이트 내역" })).toHaveTextContent("v0.3.3 · 2026-07-18");
   });
 
   it("keeps the outcome hidden and blocks prediction submission until controls are checked", async () => {
