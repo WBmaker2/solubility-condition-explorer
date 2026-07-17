@@ -53,10 +53,10 @@ export function SolubilityExplorer() {
       <nav aria-label="도움말"><button onClick={(event) => openDialog("teacher", event.currentTarget)}><Icon name="book" /> 교사용 안내</button><button onClick={(event) => openDialog("update", event.currentTarget)}><Icon name="history" /> 업데이트 내역</button></nav>
     </header>
     {!started ? <Welcome onStart={() => setStarted(true)} showConcept={showConcept} onConcept={() => setShowConcept(!showConcept)} /> : journal ? <Journal records={records} onReturn={() => { setJournal(false); setActiveId(1); }} onGoTo={(id) => { setJournal(false); setActiveId(id); }} /> : <>
-      <div className="app-layout">
+      <div className={`app-layout ${activeSaved ? "has-evidence" : "without-evidence"}`}>
         <MissionRail activeId={activeId} completed={completed} onSelect={setActiveId} />
         <ExperimentWorkspace key={activeId} mission={activeMission} initiallySaved={activeSaved} onRecord={recordMission} onDirty={() => markMissionUnsaved(activeId)} />
-        <EvidenceRail records={records} activeMissionId={activeId} activeTitle={activeMission.title} />
+        {activeSaved && <EvidenceRail records={records} activeMissionId={activeId} activeTitle={activeMission.title} />}
       </div>
       <footer className="app-footer"><button onClick={() => setActiveId(Math.max(1, activeId - 1) as MissionId)} disabled={activeId === 1}><Icon name="arrow" /> 이전 임무</button><button onClick={() => setStarted(false)}><Icon name="book" /> 임무 안내 다시 보기</button><button onClick={(event) => openDialog("teacher", event.currentTarget)}><Icon name="folder" /> 자료실</button><button onClick={() => setJournal(true)}><Icon name="notebook" /> 탐사 노트</button><button className="finish-button" onClick={goNext} disabled={!activeSaved}>{activeSaved ? activeId === 5 ? "용해 규칙 탐사 기록 보기" : "다음 임무로 가기" : "현재 임무 저장 후 다음"}</button></footer>
       {nextNotice && <p className="next-notice" aria-live="polite">{nextNotice}</p>}
@@ -67,7 +67,7 @@ export function SolubilityExplorer() {
 }
 
 function Welcome({ onStart, showConcept, onConcept }: { onStart: () => void; showConcept: boolean; onConcept: () => void }) {
-  return <main className="welcome"><section><span className="orbit-mark"><Icon name="flask" size={44} /></span><h1>용해 조건 탐사선</h1><p className="welcome-subtitle">용질과 물 온도를 하나씩 바꾸며 녹는 양의 규칙을 찾아요</p><p>소금과 설탕을 물 100mL에 넣는 가상 탐사예요. 예측하고, 한 조건만 바꾼 결과를 보고, 근거에 맞게 규칙을 고쳐 보세요.</p><div className="welcome-actions"><button className="primary-button" onClick={onStart}><Icon name="flask" /> 탐사 시작하기</button><button className="secondary-button" onClick={onConcept}><Icon name="book" /> 용해 개념 먼저 보기</button></div>{showConcept && <section className="concept-card" aria-live="polite"><h2>안내 실험</h2><p>물 100g에 소금 20g을 넣으면, 용해 전후 전체 질량은 120g이에요.</p><b>용질은 사라진 것이 아니라 물속에 고르게 퍼져 있어요.</b></section>}</section><aside><h2>탐사할 내용</h2><ol><li>용질 종류를 하나만 바꿔 비교하기</li><li>물 온도를 하나만 바꿔 비교하기</li><li>넣은 양·녹은 양·남은 양 구분하기</li></ol><p>60°C는 가상 데이터 지점이며 학생 직접 실험 지시가 아니에요.</p></aside></main>;
+  return <main className="welcome"><section><span className="orbit-mark"><Icon name="flask" size={44} /></span><h1>용해 조건 탐사선</h1><p className="welcome-subtitle">용질과 물 온도를 하나씩 바꾸며 녹는 양의 규칙을 찾아요</p><p>용질(물에 넣어 녹이는 물질)인 소금과 설탕을 물 100mL에 넣는 가상 탐사예요. 예측하고, 한 조건만 바꾼 결과를 보고, 근거에 맞게 규칙을 고쳐 보세요.</p><div className="welcome-actions"><button className="primary-button" onClick={onStart}><Icon name="flask" /> 탐사 시작하기</button><button className="secondary-button" onClick={onConcept}><Icon name="book" /> 용해 개념 먼저 보기</button></div>{showConcept && <section className="concept-card" aria-live="polite"><h2>안내 실험</h2><p>물 100g에 소금 20g을 넣으면, 용해 전후 전체 질량은 120g이에요.</p><b>용질은 사라진 것이 아니라 물속에 고르게 퍼져 있어요.</b></section>}</section><aside><h2>탐사할 내용</h2><ol><li>용질 종류를 하나만 바꿔 비교하기</li><li>물 온도를 하나만 바꿔 비교하기</li><li>넣은 양·녹은 양·남은 양 구분하기</li></ol><p>60°C는 가상 데이터 지점이며 학생 직접 실험 지시가 아니에요.</p></aside></main>;
 }
 
 function TeacherDialog({ onClose }: { onClose: () => void }) {
@@ -75,7 +75,7 @@ function TeacherDialog({ onClose }: { onClose: () => void }) {
 }
 
 function UpdateDialog({ onClose }: { onClose: () => void }) {
-  return <AppDialog title="업데이트 내역" onClose={onClose}><ul className="update-list"><li><b>v0.2.0 · 2026-07-17</b><span>근거와 맞는 규칙만 새 조건에 적용하고 저장하도록 고쳤어요. 모바일 단계 안내와 키보드 대화상자도 다듬었어요.</span></li><li><b>v0.1.0 · 2026-07-17</b><span>소금·설탕, 20·40·60°C 조건으로 예측·관찰·근거·규칙 적용을 하는 첫 탐사판을 만들었어요.</span></li></ul></AppDialog>;
+  return <AppDialog title="업데이트 내역" onClose={onClose}><ul className="update-list"><li><b>v0.3.0 · 2026-07-18</b><span>학생이 한 단계씩 집중할 수 있도록 비교·예상·결과·근거·규칙의 5단계 흐름과 쉬운 표현을 더했어요.</span></li><li><b>v0.2.0 · 2026-07-17</b><span>근거와 맞는 규칙만 새 조건에 적용하고 저장하도록 고쳤어요. 모바일 단계 안내와 키보드 대화상자도 다듬었어요.</span></li><li><b>v0.1.0 · 2026-07-17</b><span>소금·설탕, 20·40·60°C 조건으로 예측·관찰·근거·규칙 적용을 하는 첫 탐사판을 만들었어요.</span></li></ul></AppDialog>;
 }
 
 function Journal({ records, onReturn, onGoTo }: { records: LearningRecord[]; onReturn: () => void; onGoTo: (id: MissionId) => void }) {
