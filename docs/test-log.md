@@ -235,3 +235,32 @@ npm run build
 ```
 
 도메인 14개와 UI 16개 테스트, TypeScript 검사, ESLint, vinext 빌드가 모두 통과했습니다. 빌드의 `punycode` 사용 중단 예정 경고는 의존 도구가 출력한 경고이며 빌드는 정상 완료되었습니다.
+
+## v0.3.3 최종 승인 재검토 · 2026-07-18
+
+### Fresh 자동 검증 GREEN
+
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
+
+새로 실행한 결과 도메인 14개와 UI 16개 테스트, TypeScript 검사, ESLint, vinext 빌드가 모두 통과했습니다. 빌드의 `punycode` 사용 중단 예정 경고와 vinext 동적 경로 분류 안내는 도구 출력이며 빌드는 정상 완료되었습니다.
+
+### gstack browse 최종 UI GREEN
+
+390×844에서 모바일 임무 목록을 `Space` 키로 접고 다시 펼쳐 문구와 `aria-expanded` 상태를 확인했습니다. 비교·예상·결과·근거 전환 뒤 포커스는 각각 다음 단계 제목으로, 저장 뒤에는 `다음 임무로 가기`로 이동했습니다. 저장한 임무를 다음 임무 이동 뒤 다시 열어 5개 완료 카드를 펼쳤을 때 바꾼 조건, 4개 통제 조건, 결과, 근거, 규칙, 새 조건 결과, 적용 범위가 모두 복원됐고 가로 오버플로와 콘솔 오류가 없었습니다.
+
+반응형 실측도 통과했습니다.
+
+```text
+768×1024   scrollWidth = 768,  innerWidth = 768,  한 열
+901×900    scrollWidth = 901,  innerWidth = 901,  한 열
+1023×900   scrollWidth = 1023, innerWidth = 1023, 한 열
+1024×900   scrollWidth = 1024, innerWidth = 1024, 두 열
+1440×900   scrollWidth = 1440, innerWidth = 1440, 두 열
+```
+
+901px 경계의 우측 비커 잘림은 재현되지 않았습니다. 최종 판정은 **APPROVE**이며 새 Critical·Important 문제는 없습니다. 상세 증거와 스크린샷 목록은 `.gstack/design-reports/design-audit-localhost-2026-07-18.md`에 기록했습니다.
