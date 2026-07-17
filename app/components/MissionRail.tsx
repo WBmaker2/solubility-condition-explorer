@@ -17,7 +17,7 @@ export function MissionRail({
     <aside className="mission-rail" aria-label="임무 목록">
       <div className="rail-heading"><h2>임무 목록</h2><span>전체 진도 {Math.round((completed.length / 5) * 100)}%</span></div>
       <div className="progress-line"><span style={{ width: `${(completed.length / 5) * 100}%` }} /></div>
-      <div className="mobile-mission-summary"><span>현재 임무 {activeId}</span><button type="button" aria-expanded={expanded} aria-controls="mission-list-options" onClick={() => setExpanded(!expanded)}>전체 임무 보기</button></div>
+      <div className="mobile-mission-summary"><span>현재 임무 {activeId}</span><button type="button" aria-expanded={expanded} aria-controls="mission-list-options" onClick={() => setExpanded(!expanded)}>{expanded ? "임무 목록 접기" : "전체 임무 보기"}</button></div>
       <ol id="mission-list-options" className={expanded ? "expanded" : ""}>
         {missions.map((mission) => {
           const done = completed.includes(mission.id);

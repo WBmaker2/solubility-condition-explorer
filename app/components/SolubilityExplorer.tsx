@@ -20,17 +20,26 @@ export function SolubilityExplorer() {
   const [journal, setJournal] = useState(false);
   const [nextNotice, setNextNotice] = useState("");
   const dialogTriggerRef = useRef<HTMLButtonElement>(null);
+  const shouldFocusFinishButton = useRef(false);
   const activeMission = getMission(activeId);
+  const activeRecord = records.find((record) => record.missionId === activeId);
   const completed = records.map((record) => record.missionId);
-  const activeSaved = completed.includes(activeId);
+  const activeSaved = Boolean(activeRecord);
 
   useEffect(() => {
     if (dialog === null) dialogTriggerRef.current?.focus();
   }, [dialog]);
 
   function recordMission(record: LearningRecord) {
+    shouldFocusFinishButton.current = true;
     setRecords((previous) => [...previous.filter((item) => item.missionId !== record.missionId), record]);
     setNextNotice("현재 임무 기록을 저장했어요. 다음 임무로 갈 수 있어요.");
+  }
+  function focusFinishButton(button: HTMLButtonElement | null) {
+    if (button && shouldFocusFinishButton.current) {
+      shouldFocusFinishButton.current = false;
+      button.focus();
+    }
   }
   function markMissionUnsaved(missionId: MissionId) {
     setRecords((previous) => previous.filter((item) => item.missionId !== missionId));
@@ -55,10 +64,10 @@ export function SolubilityExplorer() {
     {!started ? <Welcome onStart={() => setStarted(true)} showConcept={showConcept} onConcept={() => setShowConcept(!showConcept)} /> : journal ? <Journal records={records} onReturn={() => { setJournal(false); setActiveId(1); }} onGoTo={(id) => { setJournal(false); setActiveId(id); }} /> : <>
       <div className={`app-layout ${activeSaved ? "has-evidence" : "without-evidence"}`}>
         <MissionRail activeId={activeId} completed={completed} onSelect={setActiveId} />
-        <ExperimentWorkspace key={activeId} mission={activeMission} initiallySaved={activeSaved} onRecord={recordMission} onDirty={() => markMissionUnsaved(activeId)} />
+        <ExperimentWorkspace key={activeId} mission={activeMission} initialRecord={activeRecord} onRecord={recordMission} onDirty={() => markMissionUnsaved(activeId)} />
         {activeSaved && <EvidenceRail records={records} activeMissionId={activeId} activeTitle={activeMission.title} />}
       </div>
-      <footer className="app-footer"><button onClick={() => setActiveId(Math.max(1, activeId - 1) as MissionId)} disabled={activeId === 1}><Icon name="arrow" /> 이전 임무</button><button onClick={() => setStarted(false)}><Icon name="book" /> 임무 안내 다시 보기</button><button onClick={(event) => openDialog("teacher", event.currentTarget)}><Icon name="folder" /> 자료실</button><button onClick={() => setJournal(true)}><Icon name="notebook" /> 탐사 노트</button><button className="finish-button" onClick={goNext} disabled={!activeSaved}>{activeSaved ? activeId === 5 ? "용해 규칙 탐사 기록 보기" : "다음 임무로 가기" : "현재 임무 저장 후 다음"}</button></footer>
+      <footer className="app-footer"><button onClick={() => setActiveId(Math.max(1, activeId - 1) as MissionId)} disabled={activeId === 1}><Icon name="arrow" /> 이전 임무</button><button onClick={() => setStarted(false)}><Icon name="book" /> 임무 안내 다시 보기</button><button onClick={(event) => openDialog("teacher", event.currentTarget)}><Icon name="folder" /> 자료실</button><button onClick={() => setJournal(true)}><Icon name="notebook" /> 탐사 노트</button><button ref={focusFinishButton} className="finish-button" onClick={goNext} disabled={!activeSaved}>{activeSaved ? activeId === 5 ? "용해 규칙 탐사 기록 보기" : "다음 임무로 가기" : "현재 임무 저장 후 다음"}</button></footer>
       {nextNotice && <p className="next-notice" aria-live="polite">{nextNotice}</p>}
     </>}
     {dialog === "teacher" && <TeacherDialog onClose={() => setDialog(null)} />}
@@ -75,11 +84,11 @@ function TeacherDialog({ onClose }: { onClose: () => void }) {
 }
 
 function UpdateDialog({ onClose }: { onClose: () => void }) {
-  return <AppDialog title="업데이트 내역" onClose={onClose}><ul className="update-list"><li><b>v0.3.0 · 2026-07-18</b><span>학생이 한 단계씩 집중할 수 있도록 비교·예상·결과·근거·규칙의 5단계 흐름과 쉬운 표현을 더했어요.</span></li><li><b>v0.2.0 · 2026-07-17</b><span>근거와 맞는 규칙만 새 조건에 적용하고 저장하도록 고쳤어요. 모바일 단계 안내와 키보드 대화상자도 다듬었어요.</span></li><li><b>v0.1.0 · 2026-07-17</b><span>소금·설탕, 20·40·60°C 조건으로 예측·관찰·근거·규칙 적용을 하는 첫 탐사판을 만들었어요.</span></li></ul></AppDialog>;
+  return <AppDialog title="업데이트 내역" onClose={onClose}><ul className="update-list"><li><b>v0.3.1 · 2026-07-18</b><span>키보드로 다음 단계와 임무로 자연스럽게 이동하고, 저장한 선택과 결과를 다시 열어도 그대로 볼 수 있게 고쳤어요.</span></li><li><b>v0.3.0 · 2026-07-18</b><span>학생이 한 단계씩 집중할 수 있도록 비교·예상·결과·근거·규칙의 5단계 흐름과 쉬운 표현을 더했어요.</span></li><li><b>v0.2.0 · 2026-07-17</b><span>근거와 맞는 규칙만 새 조건에 적용하고 저장하도록 고쳤어요. 모바일 단계 안내와 키보드 대화상자도 다듬었어요.</span></li><li><b>v0.1.0 · 2026-07-17</b><span>소금·설탕, 20·40·60°C 조건으로 예측·관찰·근거·규칙 적용을 하는 첫 탐사판을 만들었어요.</span></li></ul></AppDialog>;
 }
 
 function Journal({ records, onReturn, onGoTo }: { records: LearningRecord[]; onReturn: () => void; onGoTo: (id: MissionId) => void }) {
   const sortedRecords = sortLearningRecords(records);
   const incomplete = missions.filter((mission) => !records.some((record) => record.missionId === mission.id));
-  return <main className="journal"><h1>용해 규칙 탐사 기록</h1><p>점수 대신 내 예측과 실제 자료, 근거, 규칙의 변화를 모았어요.</p>{incomplete.length > 0 && <section className="journal-empty"><b>아직 완료하지 않은 임무가 있어요.</b><p>빈 기록을 성공 기록처럼 보여주지 않아요. 아래에서 바로 돌아갈 수 있어요.</p>{incomplete.map((mission) => <button key={mission.id} onClick={() => onGoTo(mission.id)}>임무 {mission.id} · {mission.shortTitle}로 돌아가기</button>)}</section>}{sortedRecords.length > 0 && <div className="journal-list">{sortedRecords.map((record) => <article key={record.missionId}><h2>임무 {record.missionId}</h2><dl><div><dt>내 예측</dt><dd>{record.prediction}</dd></div><div><dt>실제 표시값</dt><dd>{record.actualDisplay}</dd></div><div><dt>근거</dt><dd>{record.evidence}</dd></div><div><dt>처음 규칙</dt><dd>{record.initialRule}</dd></div><div><dt>규칙 선택</dt><dd>{record.ruleDecision}</dd></div><div><dt>수정 규칙</dt><dd>{record.revisedRule}</dd></div><div><dt>새 조건 예측</dt><dd>{record.applicationPrediction}</dd></div><div><dt>새 조건 실제값</dt><dd>{record.applicationActual} · {record.applicationResult}</dd></div><div><dt>적용 범위</dt><dd>{record.scope}</dd></div></dl></article>)}</div>}<button className="primary-button" onClick={onReturn}>임무로 돌아가기</button></main>;
+  return <main className="journal"><h1>용해 규칙 탐사 기록</h1><p>점수 대신 내 예측과 실제 자료, 근거, 규칙의 변화를 모았어요.</p>{incomplete.length > 0 && <section className="journal-empty"><b>아직 완료하지 않은 임무가 있어요.</b><p>빈 기록을 성공 기록처럼 보여주지 않아요. 아래에서 바로 돌아갈 수 있어요.</p>{incomplete.map((mission) => <button key={mission.id} onClick={() => onGoTo(mission.id)}>임무 {mission.id} · {mission.shortTitle}로 돌아가기</button>)}</section>}{sortedRecords.length > 0 && <div className="journal-list">{sortedRecords.map((record) => <article key={record.missionId}><h2>임무 {record.missionId}</h2><dl><div><dt>내 예측</dt><dd>{record.prediction}</dd></div><div><dt>실제 표시값</dt><dd>{record.actualDisplay}</dd></div><div><dt>근거</dt><dd>{record.evidence}</dd></div><div><dt>처음 규칙</dt><dd>{record.initialRule}</dd></div><div><dt>규칙 선택</dt><dd>{record.ruleDecision}</dd></div><div><dt>수정 규칙</dt><dd>{record.revisedRule}</dd></div><div><dt>새 조건 예측</dt><dd>{record.applicationPredictionDisplay}</dd></div><div><dt>새 조건 실제값</dt><dd>{record.applicationActual} · {record.applicationResult}</dd></div><div><dt>적용 범위</dt><dd>{record.scope}</dd></div></dl></article>)}</div>}<button className="primary-button" onClick={onReturn}>임무로 돌아가기</button></main>;
 }

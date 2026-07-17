@@ -30,6 +30,48 @@ describe("student-facing learning gates", () => {
     expect(within(comparison).getByLabelText("용질 종류")).toBeChecked();
   });
 
+  it("moves focus to each newly current student stage without stealing initial focus", async () => {
+    const user = userEvent.setup();
+    render(<SolubilityExplorer />);
+
+    await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
+    expect(screen.getByRole("heading", { name: "1. 비교하기" })).not.toHaveFocus();
+    await user.click(screen.getByLabelText("용질 종류"));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    expect(screen.getByRole("heading", { name: "2. 예상하기" })).toHaveFocus();
+
+    await user.click(screen.getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요."));
+    await user.click(screen.getByLabelText("소금과 설탕은 서로 다른 물질이라서요."));
+    expect(screen.getByRole("heading", { name: "3. 결과 보기" })).toHaveFocus();
+    await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
+    await user.click(screen.getByRole("button", { name: "건너뛰고 결과 보기" }));
+    expect(screen.getByRole("heading", { name: "4. 근거 찾기" })).toHaveFocus();
+
+    await user.click(screen.getByLabelText(/소금 36g와 설탕 204g를 비교했어요/));
+    expect(screen.getByRole("heading", { name: "5. 규칙 완성" })).toHaveFocus();
+  });
+
+  it("moves focus to the enabled next-mission button after saving", async () => {
+    const user = userEvent.setup();
+    render(<SolubilityExplorer />);
+
+    await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
+    await user.click(screen.getByLabelText("용질 종류"));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    await user.click(screen.getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요."));
+    await user.click(screen.getByLabelText("소금과 설탕은 서로 다른 물질이라서요."));
+    await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
+    await user.click(screen.getByRole("button", { name: "건너뛰고 결과 보기" }));
+    await user.click(screen.getByLabelText(/소금 36g와 설탕 204g를 비교했어요/));
+    await user.click(screen.getByLabelText("적용 범위를 다듬을래요."));
+    await user.click(screen.getByText("설탕 40°C가 훨씬 더 많이 녹일 것 같아요."));
+    await user.click(screen.getByRole("button", { name: "새 조건 결과와 비교하기" }));
+    await user.click(screen.getByLabelText("물 100mL와 소금·설탕, 20~60°C의 가상 자료 범위에 적용해요."));
+    await user.click(screen.getByRole("button", { name: "탐사 기록에 저장하기" }));
+
+    expect(screen.getByRole("button", { name: "다음 임무로 가기" })).toHaveFocus();
+  });
+
   it("uses student-friendly condition words, named predictions, and mission-specific reasons", async () => {
     const user = userEvent.setup();
     render(<SolubilityExplorer />);
@@ -58,6 +100,7 @@ describe("student-facing learning gates", () => {
     expect(screen.queryByRole("complementary", { name: "탐사 증거와 규칙" })).not.toBeInTheDocument();
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "임무 목록 접기" })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("defines solute in the welcome copy and records the focused five-step update", async () => {
@@ -240,10 +283,56 @@ describe("student-facing learning gates", () => {
     expect(screen.getByText("임무 1 · 단계 완료")).toBeInTheDocument();
     const comparison = screen.getByRole("group", { name: "1. 비교하기" });
     await user.click(within(comparison).getByRole("button", { name: "선택 다시 보기" }));
-    await user.click(within(comparison).getByLabelText("용질 종류"));
+    await user.click(within(comparison).getByLabelText("물 온도"));
 
     expect(screen.queryByRole("complementary", { name: "탐사 증거와 규칙" })).not.toBeInTheDocument();
     expect(screen.getByText("선택을 바꿨어요. 변경 내용을 다시 저장해 주세요.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "현재 임무 저장 후 다음" })).toBeDisabled();
+  });
+
+  it("rehydrates every saved selection and shown result when a learner revisits a mission", async () => {
+    const user = userEvent.setup();
+    render(<SolubilityExplorer />);
+
+    await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
+    await user.click(screen.getByLabelText("용질 종류"));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    await user.click(screen.getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요."));
+    await user.click(screen.getByLabelText("소금과 설탕은 서로 다른 물질이라서요."));
+    await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
+    await user.click(screen.getByRole("button", { name: "건너뛰고 결과 보기" }));
+    await user.click(screen.getByLabelText(/소금 36g와 설탕 204g를 비교했어요/));
+    await user.click(screen.getByLabelText("적용 범위를 다듬을래요."));
+    await user.click(screen.getByText("설탕 40°C가 훨씬 더 많이 녹일 것 같아요."));
+    await user.click(screen.getByRole("button", { name: "새 조건 결과와 비교하기" }));
+    await user.click(screen.getByLabelText("물 100mL와 소금·설탕, 20~60°C의 가상 자료 범위에 적용해요."));
+    await user.click(screen.getByRole("button", { name: "탐사 기록에 저장하기" }));
+    await user.click(screen.getByRole("button", { name: "다음 임무로 가기" }));
+    await user.click(screen.getByRole("button", { name: /같은 온도, 다른 용질/ }));
+
+    const compare = screen.getByRole("group", { name: "1. 비교하기" });
+    await user.click(within(compare).getByRole("button", { name: "선택 다시 보기" }));
+    expect(within(compare).getByLabelText("용질 종류")).toBeChecked();
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) expect(within(compare).getByLabelText(label)).toBeChecked();
+
+    const predict = screen.getByRole("group", { name: "2. 예상하기" });
+    await user.click(within(predict).getByRole("button", { name: "선택 다시 보기" }));
+    expect(within(predict).getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요.")).toBeInTheDocument();
+    expect(within(predict).getByLabelText("소금과 설탕은 서로 다른 물질이라서요.")).toBeChecked();
+
+    const observe = screen.getByRole("group", { name: "3. 결과 보기" });
+    await user.click(within(observe).getByRole("button", { name: "선택 다시 보기" }));
+    expect(within(observe).getByText("소금 36g, 설탕 204g")).toBeInTheDocument();
+
+    const evidence = screen.getByRole("group", { name: "4. 근거 찾기" });
+    await user.click(within(evidence).getByRole("button", { name: "선택 다시 보기" }));
+    expect(within(evidence).getByLabelText(/소금 36g와 설탕 204g를 비교했어요/)).toBeChecked();
+
+    const rule = screen.getByRole("group", { name: "5. 규칙 완성" });
+    await user.click(within(rule).getByRole("button", { name: "선택 다시 보기" }));
+    expect(within(rule).getByLabelText("적용 범위를 다듬을래요.")).toBeChecked();
+    expect(within(rule).getByText("설탕 40°C가 훨씬 더 많이 녹일 것 같아요.")).toBeInTheDocument();
+    expect(within(rule).getByText(/실제 표시값: 설탕 20°C 204g → 설탕 40°C 241g/)).toBeInTheDocument();
+    expect(within(rule).getByLabelText("물 100mL와 소금·설탕, 20~60°C의 가상 자료 범위에 적용해요.")).toBeChecked();
   });
 });
