@@ -10,7 +10,12 @@
 .scope-options { margin-top: 12px; padding-top: 9px; border-top: 1px solid #dce7f4; }
 .scope-options label { display: flex; gap: 8px; align-items: flex-start; margin: 9px 0; color: #46608c; font-size: 15px; }
 .scope-options input { width: 18px; height: 18px; accent-color: var(--teal); flex: 0 0 auto; }
+.rule-blocking-notice { margin: 12px 0 0; padding: 10px 12px; color: #8a3f50; border-left: 4px solid var(--coral); background: #fff4f3; font-size: 14px; font-weight: 800; }
+.mobile-next-step { display: none; }
 @media (max-width: 720px) {
+  .progressive-mobile.is-locked { display: none; }
+  .mobile-next-step { display: block; margin: 18px 0; padding: 14px 16px; color: #286287; border: 1px dashed #93bfdd; border-radius: 10px; background: #f5fbff; font-size: 15px; font-weight: 800; }
+  .mobile-next-step p { margin: 0; }
   .added-table { overflow: visible; }
   .added-table table { min-width: 0; }
   .added-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

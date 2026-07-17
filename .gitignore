@@ -44,3 +44,4 @@ next-env.d.ts
 
 # local implementation review artifacts
 /.superpowers/
+.gstack/

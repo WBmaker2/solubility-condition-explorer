@@ -5,6 +5,7 @@ import {
   getApplicationObservation,
   getChartRecords,
   getMissionFiveConcentrationRows,
+  canApplyRuleChoice,
   getRuleChoices,
 } from "../app/domain/learning-flow";
 import { getMission } from "../app/domain/missions";
@@ -48,4 +49,11 @@ test("each mission keeps its own starting rule, and keeping it does not rewrite 
   assert.equal(missionOneChoices.find((choice) => choice.id === "keep")?.sentence, missionOneInitialRule);
   assert.notEqual(missionOneChoices.find((choice) => choice.id === "refine")?.sentence, missionOneInitialRule);
   assert.notEqual(missionOneChoices.find((choice) => choice.id === "replace")?.sentence, missionOneInitialRule);
+});
+
+test("only a rule supported by the evidence can move on to a new condition", () => {
+  assert.equal(canApplyRuleChoice(1, "keep"), false);
+  assert.equal(canApplyRuleChoice(1, "refine"), true);
+  assert.equal(canApplyRuleChoice(2, "keep"), false);
+  assert.equal(canApplyRuleChoice(2, "replace"), true);
 });

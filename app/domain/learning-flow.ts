@@ -54,6 +54,10 @@ export function getRuleFeedback(missionId: MissionId, choiceId: RuleChoice["id"]
   return { choice, judgement: judgeRule(choice.ruleId) };
 }
 
+export function canApplyRuleChoice(missionId: MissionId, choiceId: RuleChoice["id"] | ""): boolean {
+  return choiceId !== "" && getRuleFeedback(missionId, choiceId).judgement.status === "supported";
+}
+
 export function getApplicationObservation(missionId: MissionId): {
   baseDisplaySolubility: number;
   targetDisplaySolubility: number;
