@@ -159,3 +159,39 @@ npm run build
 도메인 14개와 UI 16개 테스트, TypeScript 검사, ESLint, vinext 빌드가 모두 통과했습니다. 이미 선택된 값은 변경으로 처리하지 않고, 실제로 다른 값을 선택한 첫 변경에서만 상위 저장 기록을 제거하는 회귀 테스트도 통과했습니다. 빌드의 `punycode` 사용 중단 예정 경고는 의존 도구가 출력한 경고이며 빌드는 정상 완료되었습니다.
 
 인앱 Browser 연결은 이 작업 환경에서 사용할 수 있는 브라우저가 없다는 오류로 시작하지 못했습니다. 별도 브라우저 도구로 대체하지 않았으므로, 렌더된 화면의 수동 브라우저 점검은 이번 검증 범위에 포함되지 않았습니다.
+
+## v0.3.2 태블릿 가로 오버플로 TDD 기록 · 2026-07-18
+
+### RED — 768×1024 실제 브라우저 측정
+
+독립 재리뷰에서 gstack browse로 시작한 임무 화면을 측정했습니다.
+
+```text
+document.documentElement.scrollWidth = 830
+window.innerWidth = 768
+```
+
+따라서 가로 오버플로가 재현되었습니다. 증거 스크린샷은 `.gstack/design-reports/screenshots/768x1024-start.png`입니다. 721~1080px 사이에서 `.beaker-pair`가 두 열을 계속 유지해 각 비커 내부의 최소 너비가 합쳐진 것이 원인입니다.
+
+### GREEN — 태블릿 한 열 비교와 회귀 측정
+
+로컬 서버에서 gstack browse 단일 브라우저 세션으로 측정했습니다.
+
+```text
+768×1024  scrollWidth = 768,  innerWidth = 768,  overflow = false
+390×844   scrollWidth = 390,  innerWidth = 390,  overflow = false
+1440×900  scrollWidth = 1440, innerWidth = 1440, overflow = false
+```
+
+768×1024에서 `.beaker-pair`는 한 열(`399px`), 비교 표시는 가로 구분선(`32px 321px 32px`)이 되었습니다. 390×844의 기존 한 열 동작도 유지했고, 1440×900에서는 비교 카드가 두 열(`386.312px 30px 386.312px`)로 유지됩니다. 콘솔 오류는 없었습니다. 수정 스크린샷은 `.gstack/design-reports/screenshots/768x1024-fixed.png`에 저장했습니다.
+
+### v0.3.2 코드 회귀 GREEN
+
+```bash
+npm test
+npm run typecheck
+npm run lint
+npm run build
+```
+
+도메인 14개와 UI 16개 테스트, TypeScript 검사, ESLint, vinext 빌드가 모두 통과했습니다. 빌드의 `punycode` 사용 중단 예정 경고는 의존 도구가 출력한 경고이며 빌드는 정상 완료되었습니다.
