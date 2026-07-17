@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import {
+  getApplicationObservation,
+  getChartRecords,
+  getMissionFiveConcentrationRows,
+  getRuleChoices,
+} from "../app/domain/learning-flow";
+import { getMission } from "../app/domain/missions";
+
+test("mission five labels concentration only within the same-solute A/B comparison", () => {
+  assert.deepEqual(
+    getMissionFiveConcentrationRows().map((row) => row.comparison),
+    [
+      "A는 같은 소금·물 100mL 비교의 기준이에요.",
+      "B는 A보다 상대적으로 더 진해요 (같은 소금·물 100mL).",
+      "C는 다른 용질이라 A/B와 진하기 순위를 정하지 않아요.",
+    ],
+  );
+});
+
+test("new-condition application exposes the correct mission 2 and 3 target values", () => {
+  assert.deepEqual(getApplicationObservation(2), {
+    baseDisplaySolubility: 241,
+    targetDisplaySolubility: 288,
+    relation: "right-much-more",
+  });
+  assert.deepEqual(getApplicationObservation(3), {
+    baseDisplaySolubility: 37,
+    targetDisplaySolubility: 38,
+    relation: "about-same",
+  });
+});
+
+test("salt-only zoom chart excludes sugar and rule choices vary by mission", () => {
+  assert.equal(getChartRecords(true).every((record) => record.soluteId === "sodium-chloride"), true);
+  assert.notEqual(getRuleChoices(1)[0].sentence, getRuleChoices(2)[0].sentence);
+});
+
+test("each mission keeps its own starting rule, and keeping it does not rewrite it", () => {
+  const missionOneInitialRule = "같은 온도라면 소금과 설탕은 비슷하게 녹을 거예요.";
+  const missionFiveInitialRule = "더 많이 넣으면 실제로 녹은 양도 언제나 더 많을 거예요.";
+  const missionOneChoices = getRuleChoices(1);
+
+  assert.equal(getMission(1).initialRule, missionOneInitialRule);
+  assert.equal(getMission(5).initialRule, missionFiveInitialRule);
+  assert.equal(missionOneChoices.find((choice) => choice.id === "keep")?.sentence, missionOneInitialRule);
+  assert.notEqual(missionOneChoices.find((choice) => choice.id === "refine")?.sentence, missionOneInitialRule);
+  assert.notEqual(missionOneChoices.find((choice) => choice.id === "replace")?.sentence, missionOneInitialRule);
+});
