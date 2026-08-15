@@ -29,3 +29,13 @@ npm run dev
 서버, 로그인, 외부 API, 분석 로그, 영구 브라우저 저장소를 사용하지 않습니다. 이름·학번·학급·사진·음성·위치·자유 입력을 수집하지 않습니다.
 
 자세한 과학·출처·접근성 계약은 [docs](./docs)를 확인하세요.
+
+## GitHub Pages 배포
+
+서버·로그인·외부 API 없이 실행되는 학습 화면은 GitHub Pages에서 제공합니다.
+
+배포 주소: https://wbmaker2.github.io/solubility-condition-explorer/
+
+```bash
+npm run build:pages
+```
