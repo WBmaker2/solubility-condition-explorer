@@ -47,7 +47,7 @@ export const missions: readonly Mission[] = [
     application: {
       base: { soluteId: "sucrose", temperatureC: 20 },
       target: { soluteId: "sucrose", temperatureC: 40 },
-      prompt: "이 규칙은 물 100mL, 20°C의 소금과 설탕 비교 범위에 적용해요.",
+      prompt: "이 규칙이 다른 온도에서도 맞는지 확인해 보세요.",
     },
   },
   {
@@ -64,7 +64,7 @@ export const missions: readonly Mission[] = [
     application: {
       base: { soluteId: "sucrose", temperatureC: 40 },
       target: { soluteId: "sucrose", temperatureC: 60 },
-      prompt: "설탕 60°C도 40°C보다 더 많이 녹을지 방향을 적용해 보세요.",
+      prompt: "설탕 60°C에서도 40°C보다 더 많이 녹을지 예상해 보세요.",
     },
   },
   {
@@ -81,7 +81,7 @@ export const missions: readonly Mission[] = [
     application: {
       base: { soluteId: "sodium-chloride", temperatureC: 40 },
       target: { soluteId: "sodium-chloride", temperatureC: 60 },
-      prompt: "소금 60°C도 40°C와 비교해 방향을 적용해 보세요.",
+      prompt: "소금 60°C에서도 40°C와 비슷한지 예상해 보세요.",
     },
   },
   {
@@ -98,7 +98,7 @@ export const missions: readonly Mission[] = [
     application: {
       base: { soluteId: "sodium-chloride", temperatureC: 40 },
       target: { soluteId: "sodium-chloride", temperatureC: 60 },
-      prompt: "확대 그래프가 필요한 이유를 규칙의 적용 범위와 함께 생각해 보세요.",
+      prompt: "소금 그래프를 확대하면 무엇을 더 잘 볼 수 있을까요?",
     },
   },
   {
@@ -115,7 +115,7 @@ export const missions: readonly Mission[] = [
     application: {
       base: { soluteId: "sucrose", temperatureC: 20 },
       target: { soluteId: "sucrose", temperatureC: 40 },
-      prompt: "실제로 녹은 양을 기준으로 상대적 진하기를 비교해 보세요.",
+      prompt: "실제로 녹은 양으로 어느 쪽이 더 진한지 비교해 보세요.",
     },
   },
 ];

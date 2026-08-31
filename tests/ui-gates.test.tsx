@@ -8,6 +8,7 @@ describe("student-facing learning gates", () => {
     const user = userEvent.setup();
     render(<SolubilityExplorer />);
 
+    expect(screen.getByRole("button", { name: "탐사 시작하기" })).toHaveClass("gi-pulse");
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
 
     expect(within(screen.getByRole("list", { name: "탐사 5단계" })).getByText("1. 비교하기")).toHaveAttribute("aria-current", "step");
@@ -21,7 +22,7 @@ describe("student-facing learning gates", () => {
 
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
     await user.click(screen.getByLabelText("용질 종류"));
-    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 젓기", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
 
     const comparison = screen.getByRole("group", { name: "1. 비교하기" });
     expect(within(comparison).getByText("비교할 조건을 확인했어요.")).toBeInTheDocument();
@@ -30,14 +31,14 @@ describe("student-facing learning gates", () => {
     expect(within(comparison).getByLabelText("용질 종류")).toBeChecked();
   });
 
-  it("moves focus to each newly current student stage without stealing initial focus", async () => {
+  it("moves focus to the mission context and then each newly current student stage", async () => {
     const user = userEvent.setup();
     render(<SolubilityExplorer />);
 
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
-    expect(screen.getByRole("heading", { name: "1. 비교하기" })).not.toHaveFocus();
+    expect(screen.getByRole("heading", { name: "같은 온도, 다른 용질" })).toHaveFocus();
     await user.click(screen.getByLabelText("용질 종류"));
-    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 젓기", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
     expect(screen.getByRole("heading", { name: "2. 예상하기" })).toHaveFocus();
 
     await user.click(screen.getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요."));
@@ -57,7 +58,7 @@ describe("student-facing learning gates", () => {
 
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
     await user.click(screen.getByLabelText("용질 종류"));
-    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 젓기", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
     await user.click(screen.getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByLabelText("소금과 설탕은 서로 다른 물질이라서요."));
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
@@ -66,7 +67,7 @@ describe("student-facing learning gates", () => {
     await user.click(screen.getByLabelText("적용 범위를 다듬을래요."));
     await user.click(screen.getByText("설탕 40°C가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByRole("button", { name: "새 조건 결과와 비교하기" }));
-    await user.click(screen.getByLabelText("물 100mL와 소금·설탕, 20~60°C의 가상 자료 범위에 적용해요."));
+    await user.click(screen.getByLabelText("이 화면의 물 100mL·소금·설탕·20~60°C 자료에만 적용해요."));
     await user.click(screen.getByRole("button", { name: "탐사 기록에 저장하기" }));
 
     expect(screen.getByRole("button", { name: "다음 임무로 가기" })).toHaveFocus();
@@ -81,7 +82,7 @@ describe("student-facing learning gates", () => {
     expect(screen.getByText("같게 둔 조건 4개를 확인해요.")).toBeInTheDocument();
     expect(screen.getByText("다음: 바꾼 조건과 같게 둔 조건 4개를 확인해요.")).toBeInTheDocument();
     await user.click(screen.getByLabelText("용질 종류"));
-    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 젓기", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
 
     expect(screen.getByRole("group", { name: "2. 예상하기" })).toBeInTheDocument();
     expect(screen.getByText("소금 비커가 훨씬 더 많이 녹일 것 같아요.")).toBeInTheDocument();
@@ -109,6 +110,7 @@ describe("student-facing learning gates", () => {
 
     expect(screen.getByText(/용질\(물에 넣어 녹이는 물질\)/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "업데이트 내역" }));
+    expect(screen.getByRole("dialog", { name: "업데이트 내역" })).toHaveTextContent("v0.3.4 · 2026-08-31");
     expect(screen.getByRole("dialog", { name: "업데이트 내역" })).toHaveTextContent("v0.3.3 · 2026-07-18");
   });
 
@@ -123,7 +125,7 @@ describe("student-facing learning gates", () => {
     await user.click(screen.getByLabelText("용질 종류"));
     await user.click(screen.getByLabelText("물의 양: 100mL"));
     await user.click(screen.getByLabelText("같은 용기"));
-    await user.click(screen.getByLabelText("같은 횟수로 저음"));
+    await user.click(screen.getByLabelText("같은 횟수로 젓기"));
     await user.click(screen.getByLabelText("같은 시간 뒤 확인"));
     await user.click(screen.getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByLabelText("소금과 설탕은 서로 다른 물질이라서요."));
@@ -146,7 +148,7 @@ describe("student-facing learning gates", () => {
     await user.click(screen.getByLabelText("용질 종류"));
     expect(screen.getByLabelText("물의 양: 100mL")).toBeEnabled();
 
-    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 젓기", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
     await user.click(screen.getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByLabelText("소금과 설탕은 서로 다른 물질이라서요."));
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
@@ -154,8 +156,8 @@ describe("student-facing learning gates", () => {
     await user.click(screen.getByLabelText(/소금 36g와 설탕 204g를 비교했어요/));
     expect(screen.getByRole("group", { name: "5. 규칙 완성" })).toBeInTheDocument();
     await user.click(screen.getByLabelText("새 근거에 맞게 바꿀래요."));
-    await user.click(screen.getByLabelText("물 100mL와 소금·설탕, 20~60°C의 가상 자료 범위에 적용해요."));
-    expect(screen.getByLabelText("물 100mL와 소금·설탕, 20~60°C의 가상 자료 범위에 적용해요.")).toBeChecked();
+    await user.click(screen.getByLabelText("이 화면의 물 100mL·소금·설탕·20~60°C 자료에만 적용해요."));
+    expect(screen.getByLabelText("이 화면의 물 100mL·소금·설탕·20~60°C 자료에만 적용해요.")).toBeChecked();
   });
 
   it("predicts and then reveals the mission 2 sugar 60°C condition", async () => {
@@ -165,7 +167,7 @@ describe("student-facing learning gates", () => {
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
     await user.click(screen.getByRole("button", { name: /다른 온도, 같은 설탕/ }));
     await user.click(screen.getByLabelText("물 온도"));
-    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 젓기", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
     await user.click(screen.getByText("설탕 40°C 비커가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByLabelText("더 따뜻한 물에서 더 많이 녹을 것 같아서요."));
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
@@ -205,7 +207,7 @@ describe("student-facing learning gates", () => {
 
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
     await user.click(screen.getByLabelText("용질 종류"));
-    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 젓기", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
     await user.click(screen.getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByLabelText("소금과 설탕은 서로 다른 물질이라서요."));
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
@@ -225,7 +227,7 @@ describe("student-facing learning gates", () => {
 
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
     await user.click(screen.getByLabelText("용질 종류"));
-    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 젓기", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
     await user.click(screen.getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByLabelText("소금과 설탕은 서로 다른 물질이라서요."));
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
@@ -234,14 +236,14 @@ describe("student-facing learning gates", () => {
     await user.click(screen.getByLabelText("적용 범위를 다듬을래요."));
     await user.click(screen.getByText("설탕 40°C가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByRole("button", { name: "새 조건 결과와 비교하기" }));
-    await user.click(screen.getByLabelText("물 100mL와 소금·설탕, 20~60°C의 가상 자료 범위에 적용해요."));
+    await user.click(screen.getByLabelText("이 화면의 물 100mL·소금·설탕·20~60°C 자료에만 적용해요."));
     await user.click(screen.getByRole("button", { name: "탐사 기록에 저장하기" }));
 
     const evidenceRail = screen.getByRole("complementary", { name: "탐사 증거와 규칙" });
     expect(within(evidenceRail).getByText("저장된 탐사 기록 1개")).toBeInTheDocument();
     const ruleStage = screen.getByRole("group", { name: "5. 규칙 완성" });
     await user.click(within(ruleStage).getByRole("button", { name: "선택 다시 보기" }));
-    await user.click(within(ruleStage).getByLabelText("모든 물질에 그대로 적용하지는 않아요."));
+    await user.click(within(ruleStage).getByLabelText("다른 물질이나 온도에도 항상 맞는지는 아직 몰라요."));
     expect(screen.getByText("선택을 바꿨어요. 변경 내용을 다시 저장해 주세요.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "현재 임무 저장 후 다음" })).toBeDisabled();
 
@@ -266,7 +268,7 @@ describe("student-facing learning gates", () => {
 
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
     await user.click(screen.getByLabelText("용질 종류"));
-    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 젓기", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
     await user.click(screen.getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByLabelText("소금과 설탕은 서로 다른 물질이라서요."));
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
@@ -275,7 +277,7 @@ describe("student-facing learning gates", () => {
     await user.click(screen.getByLabelText("적용 범위를 다듬을래요."));
     await user.click(screen.getByText("설탕 40°C가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByRole("button", { name: "새 조건 결과와 비교하기" }));
-    await user.click(screen.getByLabelText("물 100mL와 소금·설탕, 20~60°C의 가상 자료 범위에 적용해요."));
+    await user.click(screen.getByLabelText("이 화면의 물 100mL·소금·설탕·20~60°C 자료에만 적용해요."));
     await user.click(screen.getByRole("button", { name: "탐사 기록에 저장하기" }));
     await user.click(screen.getByRole("button", { name: "다음 임무로 가기" }));
     await user.click(screen.getByRole("button", { name: /같은 온도, 다른 용질/ }));
@@ -296,7 +298,7 @@ describe("student-facing learning gates", () => {
 
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
     await user.click(screen.getByLabelText("용질 종류"));
-    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 젓기", "같은 시간 뒤 확인"]) await user.click(screen.getByLabelText(label));
     await user.click(screen.getByText("설탕 비커가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByLabelText("소금과 설탕은 서로 다른 물질이라서요."));
     await user.click(screen.getByRole("button", { name: "탐사 시작하기" }));
@@ -305,7 +307,7 @@ describe("student-facing learning gates", () => {
     await user.click(screen.getByLabelText("적용 범위를 다듬을래요."));
     await user.click(screen.getByText("설탕 40°C가 훨씬 더 많이 녹일 것 같아요."));
     await user.click(screen.getByRole("button", { name: "새 조건 결과와 비교하기" }));
-    await user.click(screen.getByLabelText("물 100mL와 소금·설탕, 20~60°C의 가상 자료 범위에 적용해요."));
+    await user.click(screen.getByLabelText("이 화면의 물 100mL·소금·설탕·20~60°C 자료에만 적용해요."));
     await user.click(screen.getByRole("button", { name: "탐사 기록에 저장하기" }));
     await user.click(screen.getByRole("button", { name: "다음 임무로 가기" }));
     await user.click(screen.getByRole("button", { name: /같은 온도, 다른 용질/ }));
@@ -313,7 +315,7 @@ describe("student-facing learning gates", () => {
     const compare = screen.getByRole("group", { name: "1. 비교하기" });
     await user.click(within(compare).getByRole("button", { name: "선택 다시 보기" }));
     expect(within(compare).getByLabelText("용질 종류")).toBeChecked();
-    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 저음", "같은 시간 뒤 확인"]) expect(within(compare).getByLabelText(label)).toBeChecked();
+    for (const label of ["물의 양: 100mL", "같은 용기", "같은 횟수로 젓기", "같은 시간 뒤 확인"]) expect(within(compare).getByLabelText(label)).toBeChecked();
 
     const predict = screen.getByRole("group", { name: "2. 예상하기" });
     await user.click(within(predict).getByRole("button", { name: "선택 다시 보기" }));
@@ -333,6 +335,6 @@ describe("student-facing learning gates", () => {
     expect(within(rule).getByLabelText("적용 범위를 다듬을래요.")).toBeChecked();
     expect(within(rule).getByText("설탕 40°C가 훨씬 더 많이 녹일 것 같아요.")).toBeInTheDocument();
     expect(within(rule).getByText(/실제 표시값: 설탕 20°C 204g → 설탕 40°C 241g/)).toBeInTheDocument();
-    expect(within(rule).getByLabelText("물 100mL와 소금·설탕, 20~60°C의 가상 자료 범위에 적용해요.")).toBeChecked();
+    expect(within(rule).getByLabelText("이 화면의 물 100mL·소금·설탕·20~60°C 자료에만 적용해요.")).toBeChecked();
   });
 });

@@ -27,3 +27,13 @@
   .added-table th, .added-table td { display: grid; grid-template-columns: 110px 1fr; padding: 4px 0; border: 0; text-align: left; }
   .added-table td::before { color: #5d739a; font-weight: 700; content: attr(data-label); }
 }
+/* Child-friendly helper for the rule vocabulary and the narrowest phone width. */
+.rule-help { margin: 3px 0 9px; color: var(--muted); font-size: 14px; }
+.workspace h1:focus { outline: 3px solid var(--focus-ring); outline-offset: 5px; border-radius: 4px; }
+@media (max-width: 360px) {
+  .workspace { padding-right: 14px; padding-left: 14px; }
+  .student-step-progress { gap: 4px; }
+  .student-step-progress li { padding: 7px 4px; font-size: 12px; text-align: center; }
+  .student-step-progress small { font-size: 10px; }
+  .beaker-layout { grid-template-columns: 130px minmax(0, 1fr); gap: 8px; }
+}

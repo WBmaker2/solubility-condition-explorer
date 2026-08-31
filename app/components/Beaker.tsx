@@ -17,7 +17,7 @@ export function Beaker({
   const label = soluteLabel(soluteId);
   const crystals = Array.from({ length: soluteId === "sucrose" ? 10 : 7 });
   return (
-    <section className={`beaker-card ${soluteId}`} aria-label={`${label}, ${temperatureC}도 조건`}>
+    <section className={`beaker-card ${soluteId}`} aria-label={`${label}, ${temperatureC}°C 조건`}>
       <h3>{label}</h3>
       <div className="beaker-layout">
         <div className="beaker-visual" aria-hidden="true">
